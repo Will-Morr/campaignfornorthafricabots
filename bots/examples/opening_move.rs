@@ -19,6 +19,8 @@ pub mod handover;
 pub mod libyan;
 #[path = "opening_move/response.rs"]
 pub mod response;
+#[path = "opening_move/split.rs"]
+pub mod split;
 #[allow(dead_code)]
 #[path = "opening_stack.rs"]
 mod stack;
@@ -241,41 +243,66 @@ pub mod policy {
         unit.assigned.light + unit.assigned.medium + if parent == Rha { unit.toe } else { 0 }
     }
 
-    /// Goal for the single supported repeat via C3721 to C3720.
-    /// None seeks both parents, always sending the visitor first.
+    /// Limit a repeat to one parent or consider both, visitor first.
+    /// The seat determines which can depart at their actual locations.
     #[derive(Clone, Copy, Debug)]
     pub struct RepeatGoal {
         pub only: Option<Parent>,
         pub keep_fp: u32,
     }
 
-    /// Submit just one decision. Re-read the seat even between moves at
-    /// the same clock revision. The first H.1 eligibility flag is stale.
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    pub enum Target {
+        Clear,
+        Join,
+    }
+
     pub fn follow(
+        seat: reply::continuation::Seat<'_, '_>,
+        goal: RepeatGoal,
+    ) -> Result<reply::continuation::Order, Reject> {
+        follow_to(seat, goal, Target::Clear)
+    }
+
+    /// Re-read the seat even between moves at the same clock revision.
+    /// The opening eligibility flag cannot establish §8.23 or local fuel.
+    /// If the objective is out of reach, finish instead of starting a cycle.
+    pub fn follow_to(
         mut seat: reply::continuation::Seat<'_, '_>,
         goal: RepeatGoal,
+        target: Target,
     ) -> Result<reply::continuation::Order, Reject> {
         use reply::continuation::{Action, Order, ROUTE};
         let view = seat.view();
         let own = view.commonwealth.ok_or(Reject)?;
-        let cost = halfaya::quote(&ROUTE).map_err(|_| Reject)?;
         let mut candidates = [Rnf, Rha];
         candidates.sort_by_key(|&parent| own.fuel.is_some_and(|f| f.parent == parent));
-        let next = candidates.into_iter().find(|&parent| {
-            if goal.only.is_some_and(|p| p != parent) || !seat.can_move(parent) {
-                return false;
+        let next = candidates.into_iter().find_map(|parent| {
+            if goal.only.is_some_and(|p| p != parent) {
+                return None;
             }
-            // One fresh segment bill for the entire continuous route.
+            let (action, path): (_, &[&str]) = match target {
+                Target::Join if seat.can_join(parent) => {
+                    (Action::Join(parent), &["C3721", "C3821"])
+                }
+                Target::Clear if seat.can_move(parent) => {
+                    let origin = own.hex(parent)?;
+                    let start = ROUTE.iter().position(|&hex| hex == origin)?;
+                    (Action::Move(parent), &ROUTE[start..])
+                }
+                _ => return None,
+            };
+            // One fresh segment bill for all entries, including occupied transit.
+            let cost = halfaya::quote(path).ok()?;
             let count = vehicles(parent, own.unit(parent));
-            movement::quote(&[cost.half_cp], 1, count.into())
-                .ok()
-                .and_then(|bill| own.fuel?.points.checked_sub(bill.fuel))
-                .is_some_and(|left| left >= goal.keep_fp)
+            let bill = movement::quote(&[cost.half_cp], 1, count.into()).ok()?;
+            let left = own.fuel?.points.checked_sub(bill.fuel)?;
+            (left >= goal.keep_fp).then_some(action)
         });
         let action = match view.clock.required {
             Required::ChooseCycle(Commonwealth) if next.is_some() => Action::Repeat,
             Required::ChooseCycle(Commonwealth) => Action::Finish,
-            Required::Host(Work::Movement { .. }) => next.map_or(Action::Done, Action::Move),
+            Required::Host(Work::Movement { .. }) => next.unwrap_or(Action::Done),
             _ => return Err(Reject),
         };
         let order = Order {
@@ -496,6 +523,10 @@ impl Opening {
 fn main() {
     use cna_engine::full_clock::Work;
     use Parent::{Rha, Rnf};
+    let mode = std::env::args().nth(1);
+    if mode.as_deref() == Some("--split") {
+        return split::diagnostic();
+    }
     let opening = Opening::prepare(
         points(5, 5),
         DutyGoal::Lift {
@@ -509,7 +540,6 @@ fn main() {
         Continuity::UNCHANGED,
     )
     .unwrap();
-    let mode = std::env::args().nth(1);
     let respond = mode.as_deref() == Some("--frontier-reaction");
     let mut original = facts(Rnf, 11, 6);
     original.loads.fuel.as_mut().unwrap().points = 35;

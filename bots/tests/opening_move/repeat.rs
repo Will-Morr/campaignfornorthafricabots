@@ -3,6 +3,8 @@
 mod handover;
 #[path = "libyan.rs"]
 mod libyan;
+#[path = "split.rs"]
+mod split;
 
 use super::*;
 use cna_engine::{
