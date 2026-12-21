@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>North Africa · 3D strategy view prototype</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#cfd6d4;font:13px/1.35 "Segoe UI",system-ui,sans-serif;color:#2b2418}
+#stage canvas{display:block}#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.place{position:absolute;left:0;top:0;white-space:nowrap;font-weight:700;letter-spacing:.04em;color:#fff8e8;text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.6);font-family:Georgia,serif}
+.place.minor{font-weight:400;font-style:italic;color:#f3e7cc}
+.banner{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;gap:3px;transition:opacity .3s}
+.banner .flag{display:flex;gap:3px;padding:4px 6px;border-radius:6px 6px 14px 14px;border:2px solid #f5e9c9;box-shadow:0 2px 6px rgba(0,0,0,.45)}
+.banner.axis .flag{background:#9b3a2b}.banner.cw .flag{background:#0f6b66}
+.ico{width:20px;height:14px;border:1.5px solid #fff;border-radius:2px;position:relative}
+.ico.foot{background:linear-gradient(to top right,transparent 46%,#fff 46%,#fff 54%,transparent 54%),linear-gradient(to bottom right,transparent 46%,#fff 46%,#fff 54%,transparent 54%)}
+.ico.gun::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff}
+.meta{background:rgba(24,20,14,.78);border-radius:5px;padding:3px 5px;color:#f5ecd6;font-size:11px}
+.toe{height:4px;background:#4a3d2a;border-radius:2px;margin-bottom:3px;width:100%}.toe i{display:block;height:100%;background:#8fd16a;border-radius:2px;transition:width .6s}
+.chips{display:flex;gap:6px}.chips .bad{color:#ff9d7a}
+.float{position:absolute;left:0;top:0;font:800 18px Georgia,serif;text-shadow:0 2px 4px #000;pointer-events:none}.float.loss{color:#ff6a4a}.float.miss{color:#e7e2d4}
+.panel{position:fixed;background:rgba(32,26,18,.88);color:#f3ead4;border:1px solid #8b7448;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+#top{top:10px;left:50%;transform:translateX(-50%);display:flex;gap:16px;align-items:center;padding:7px 14px}
+#top h1{margin:0;font:700 15px Georgia,serif;letter-spacing:.05em;color:#f0d68e}#top .sep{width:1px;height:20px;background:#8b7448}
+.seg{display:flex;gap:2px}.seg button,.btn{background:#4a3c27;color:#f3ead4;border:1px solid #8b7448;padding:4px 9px;border-radius:4px;cursor:pointer;font:inherit}
+.seg button.on,.btn.on{background:#c79a3d;color:#21190e;font-weight:700}.lbl{font-size:11px;color:#c9b88f;text-transform:uppercase;letter-spacing:.08em}
+#logwrap{left:10px;top:64px;width:280px;padding:10px}#log .note{border-left:3px solid #c79a3d;padding:4px 8px;margin-bottom:6px;background:rgba(255,255,255,.05);animation:in .4s}
+#log .note.axis{border-color:#c4533f}#log .note.cw{border-color:#2aa39b}#log b{display:block;color:#f0d68e}#log span{color:#ddd1b4;font-size:12px}
+@keyframes in{from{opacity:0;transform:translateX(-10px)}}
+#stageName{font:700 14px Georgia,serif;color:#f0d68e}#rev{font-size:11px;color:#a99b78}
+#bottom{left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:10px;align-items:center;padding:8px 12px}
+#scrub{width:300px;accent-color:#c79a3d}#count{min-width:50px;color:#c9b88f}
+#miniwrap{right:10px;bottom:12px;padding:6px}#mini{display:block;width:330px;height:118px;cursor:pointer;border-radius:4px}
+#decision{right:10px;top:64px;width:300px;padding:12px;display:none}#decision.show{display:block;animation:in .4s}
+#decision.axis{border-color:#c4533f}#decision.cw{border-color:#2aa39b}
+.dh{display:flex;justify-content:space-between}.who{font-weight:700;color:#f0d68e;text-transform:uppercase;font-size:11px;letter-spacing:.08em}.st{font-size:11px;color:#a99b78}
+.q{font:700 15px Georgia,serif;margin:6px 0 4px}.why{color:#ddd1b4;font-size:12px;margin-bottom:8px}
+.opts{display:grid;gap:6px}.opt{display:flex;justify-content:space-between;align-items:center;text-align:left;background:#3a2f1f;border:1px solid #6d5a39;color:#f3ead4;padding:7px 9px;border-radius:5px;font:inherit;cursor:pointer}
+.opt em{font-style:normal;font-size:11px;color:#a99b78}.opt.chosen{background:#c79a3d;color:#21190e;border-color:#f0d68e;font-weight:700}.opt.chosen em{color:#4a3714}
+.opt:disabled{cursor:default}.opt[data-branch]:hover{background:#5a4a30}
+#note{position:fixed;left:10px;bottom:12px;max-width:300px;font-size:11px;color:#3d3426;background:rgba(255,250,240,.75);padding:6px 8px;border-radius:5px}
+#loading{position:fixed;inset:0;display:grid;place-items:center;font:700 20px Georgia,serif;background:#cfd6d4;z-index:9}
+</style></head><body>
+<div id="loading">Raising the desert…</div>
+<div id="stage"></div><div id="labels"></div>
+<div id="top" class="panel"><h1>NORTH AFRICA</h1><div class="sep"></div>
+ <span class="lbl">Branch</span><div class="seg"><button data-run="repeat">Two barrages</button><button data-run="once">One barrage</button></div>
+ <div class="sep"></div><span class="lbl">Seat</span><div class="seg"><button data-seat="referee" class="on">Referee</button><button data-seat="axis">Axis</button><button data-seat="cw">Commonwealth</button></div>
+ <div class="sep"></div><button class="btn" id="overview">Theatre</button><button class="btn" id="battle">Battle</button><button class="btn on" id="gridBtn">Grid</button></div>
+<div id="logwrap" class="panel"><div id="stageName"></div><div id="rev"></div><div id="log" style="margin-top:8px"></div></div>
+<div id="decision" class="panel"></div>
+<div id="bottom" class="panel"><button class="btn" id="prev">◀</button><button class="btn on" id="play">▶ Play</button><button class="btn" id="next">▶▶</button><input id="scrub" type="range" min="0" value="0"><span id="count"></span></div>
+<div id="miniwrap" class="panel"><canvas id="mini" width="660" height="236"></canvas></div>
+<div id="note">Prototype. Terrain from the repo's unverified map transcription. Units replay <code>review/turn.json</code>, a synthetic practice exercise placed on hexes B1219–B1223. Drag to pan, right-drag to rotate, scroll to zoom.</div>
+<script>/*BUNDLE*/</script>
+</body></html>

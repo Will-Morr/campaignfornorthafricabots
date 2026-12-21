@@ -18,6 +18,7 @@ Start at the [task router](docs/index.md) for one case, cell, piece or field. Th
 | [Game](game/README.md) | Read the [split reading copies](game/rules.md), [chart directory](docs/charts.md), map and paper records |
 | [Visualization](visualization/README.md) | Compare [pieces and joins](visualization/review.html), [maps](visualization/map-review.html) or [forms](visualization/review-logs.html) offline |
 | [Engine](engine/README.md) | Build and test headless mechanics. See the [first movement segment](engine/engine.md#first-movement-segment). |
+| [Strategy view](prototype/strategy-view/README.md) | Exploratory 3D map and replay prototype with seat views and a decision panel. Outside the G3 plan. |
 
 The original [source](source/), [data](data/) and [assets](assets/) keep stable paths for citations and digest checks. The [campaign package](campaign/__init__.py) keeps the existing module commands available from the repository root.
 

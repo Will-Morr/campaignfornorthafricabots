@@ -1,0 +1,12 @@
+{
+  "name": "cna-strategy-view",
+  "private": true,
+  "description": "3D strategy-map prototype built from the archive's map records and recorded practice replays",
+  "scripts": {
+    "build": "python3 extract.py && esbuild main.js --bundle --minify --format=iife --loader:.json=json --outfile=bundle.js && python3 assemble.py"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "three": "0.187.0"
+  }
+}
