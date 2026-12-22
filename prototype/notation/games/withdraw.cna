@@ -1,0 +1,22 @@
+[Game "The Campaign for North Africa"]
+[Notation "0.1"]
+[Rules "land-practice"]
+[View "Host"]
+[A "Tk@B1219 Ft@B1221 Su@B1221:40a60f"]
+[C "Tk@B1225 Ft@B1325 Su@B1325:40a60f"]
+[Dice.Initiative "53 41"]
+[Dice.Weather "11 21 35"]
+[Dice.A "11 11 11 11 11 11 11 11 11"]
+[Dice.C "11 11 11 11 11 11 11 11 11"]
+A plan Tk goal B1221 rally B1220 pace 3
+C plan Tk goal B1222 rally B1125 pace 4
+
+3.1 A first = wx 11
+3.1 A Tk B1219-B1220-B1221 = cp 11 bp 8 fuel 58 dice 11
+3.1 A done
+3.1 C Tk B1225-B1224-B1223-B1222 = cp 9 bp 12 fuel 58 zoc dice 11
+3.1 A react Tk B1221-B1220 = cp 9 bp 12 fuel 58 dice 11
+3.1 C done
+3.2 A first = wx 21
+3.2 A Tk B1220-B1221 = cp 13 bp 4 fuel 56 dice 11
+* stopped reaction

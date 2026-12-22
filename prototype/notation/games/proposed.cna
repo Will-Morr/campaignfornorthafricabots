@@ -1,0 +1,25 @@
+[Game "The Campaign for North Africa"]
+[Notation "0.1"]
+[Rules "land-practice"]
+[View "Host"]
+[A "Tk@B1219 Ft@B1221 Su@B1221:40a60f"]
+[C "Tk@B1225 Ft@B1325 Su@B1325:40a60f"]
+[Dice.Initiative "53 41"]
+[Dice.Weather "11 21 35"]
+[Dice.A "11 11 11 11 11 11 11 11 11"]
+[Dice.C "11 11 11 11 11 11 11 11 11"]
+
+{The Axis moves toward its infantry, then asks about its options.}
+3.1 A first
+? 3.1 A Tk B1219-B1220-B1221       {join the infantry}
+? 3.1 A Tk B1219-B1221             {skips a hex}
+? 3.1 A Tk B1219-B1218             {off the practice map}
+? 3.1 A again                      {too early}
+? 3.1 C Tk B1225-B1224             {not their turn}
+3.1 A Tk B1219-B1220-B1221
+3.1 A done
+? 3.1 C Tk B1225-B1224-B1223-B1222         {stop beside the stack}
+? 3.1 C Tk B1225-B1224-B1223-B1222-B1322   {run on past it}
+? 3.1 C Tk B1225-B1224-B1223-B1222-B1221   {into the enemy}
+? 3.1 C Tk B1225-Z9
+? 3.1 C RNF B1225-B1224            {a unit this exercise lacks}

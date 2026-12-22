@@ -1,0 +1,15 @@
+[package]
+name = "cna-notation"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+cna-engine = { path = "../../engine" }
+
+# The audit tests try tens of thousands of orders.
+[profile.test]
+opt-level = 2
+
+[profile.test.package."*"]
+opt-level = 2
